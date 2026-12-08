@@ -36,8 +36,9 @@
 			function = LED_FUNCTION_STATUS;
 			color = <LED_COLOR_ID_RED>;
 			gpios = <&gpio1 1 GPIO_ACTIVE_HIGH>;
+			linux,default-trigger = "gpio";
+			trigger-sources = <&gpio0 10>;
 		};
-
 		internet {
 			function = LED_FUNCTION_WAN;
 			color = <LED_COLOR_ID_GREEN>;
@@ -62,11 +63,6 @@
 			linux,code = <KEY_WPS_BUTTON>;
 		};
 
-		low-battery {
-			label = "low_battery";
-			gpios = <&gpio0 10 GPIO_ACTIVE_HIGH>;
-			linux,code = <BTN_0>;
-		};
 
 		charging {
 			label = "charging";
