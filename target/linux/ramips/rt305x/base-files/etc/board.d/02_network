@@ -128,6 +128,9 @@ ramips_setup_interfaces()
 		ucidef_add_switch "switch0" \
 			"4:lan" "6@eth0"
 		;;
+	dlink,dir-506l)
+		ucidef_set_interface_lan "eth0"
+		;;
 	belkin,f5d8235-v2)
 		ucidef_add_switch "switch0" \
 			"1:lan" "2:lan" "3:lan" "4:lan" "0:wan" "5@eth0"
@@ -264,6 +267,9 @@ ramips_setup_macs()
 		;;
 	dlink,dir-615-d)
 		label_mac=$(mtd_get_mac_binary devdata 0x4004)
+		;;
+	dlink,dir-506l)
+		label_mac=$(macaddr_add "$(mtd_get_mac_binary config 0xe084)" 1)
 		;;
 	dlink,dir-615-h1)
 		wan_mac=$(macaddr_add "$(mtd_get_mac_binary factory 0x28)" 1)

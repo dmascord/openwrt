@@ -1,6 +1,8 @@
 #
 # RT305X Profiles
 #
+DEVICE_VARS += DLINK_ROM_ID DLINK_FAMILY_MEMBER DLINK_FIRMWARE_SIZE DLINK_IMAGE_OFFSET
+
 define Build/buffalo-tftp-header
 	( \
 		echo -n -e "# Airstation FirmWare\nrun u_fw\nreset\n\n" | \
@@ -477,6 +479,24 @@ define Device/dlink_dir-620-d1
   DEFAULT := n
 endef
 TARGET_DEVICES += dlink_dir-620-d1
+define Device/dlink_dir-506l
+  SOC := rt5350
+  IMAGE_SIZE := 8064k
+  DEVICE_VENDOR := D-Link
+  DEVICE_MODEL := DIR-506L
+  DEVICE_PACKAGES := jboot-tools kmod-usb2 kmod-ledtrig-gpio \
+	kmod-ledtrig-network kmod-usb-ledtrig-usbport
+  DLINK_ROM_ID := DLK6E2114001
+  DLINK_FAMILY_MEMBER := 0x6E21
+  DLINK_FIRMWARE_SIZE := 0x7E0000
+  KERNEL := $(KERNEL_DTB)
+  IMAGES += factory.bin
+  IMAGE/sysupgrade.bin := mkdlinkfw | pad-rootfs | append-metadata
+  IMAGE/factory.bin := mkdlinkfw | pad-rootfs | mkdlinkfw-factory
+  SUPPORTED_DEVICES += dir-506l
+  DEFAULT := n
+endef
+TARGET_DEVICES += dlink_dir-506l
 
 define Device/dlink_dwr-512-b
   SOC := rt5350
