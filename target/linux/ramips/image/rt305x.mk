@@ -493,7 +493,6 @@ define Device/dlink_dir-506l
   IMAGE/sysupgrade.bin := mkdlinkfw | pad-rootfs | append-metadata
   IMAGE/factory.bin := mkdlinkfw | pad-rootfs | mkdlinkfw-factory
   SUPPORTED_DEVICES += dir-506l
-  DEFAULT := n
 endef
 TARGET_DEVICES += dlink_dir-506l
 
