@@ -484,8 +484,7 @@ define Device/dlink_dir-506l
   IMAGE_SIZE := 8064k
   DEVICE_VENDOR := D-Link
   DEVICE_MODEL := DIR-506L
-  DEVICE_PACKAGES := jboot-tools kmod-usb2 kmod-ledtrig-gpio \
-	kmod-ledtrig-network kmod-usb-ledtrig-usbport
+  DEVICE_PACKAGES := jboot-tools kmod-usb2
   DLINK_ROM_ID := DLK6E2114001
   DLINK_FAMILY_MEMBER := 0x6E21
   DLINK_FIRMWARE_SIZE := 0x7E0000

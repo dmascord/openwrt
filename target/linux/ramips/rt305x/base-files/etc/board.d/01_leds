@@ -65,9 +65,7 @@ trendnet,tew-714tru)
 	ucidef_set_led_netdev "wifi_led" "wifi" "green:wifi" "wlan0"
 	;;
 dlink,dir-506l)
-	# GPIO10 is the low-battery input (a polled key in the DTS), not an LED
-	# output, so it must not be used as an LED trigger. The Wi-Fi indicator
-	# is the radio LED exported by the rt2800soc driver.
+	# Keep the community-tested rt2800soc radio LED indicator.
 	ucidef_set_led_netdev "wifi" "WiFi" "rt2800soc-phy0::radio" "wlan0" "tx rx"
 	;;
 edimax,3g-6200n|\
