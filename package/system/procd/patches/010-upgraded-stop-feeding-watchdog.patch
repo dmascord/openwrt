@@ -1,0 +1,64 @@
+From ff7da567337c00238d9aa4479426dfea26df8873 Mon Sep 17 00:00:00 2001
+From: Christopher Griffin <christophergriffin05@gmail.com>
+Date: Tue, 27 Oct 2026 10:00:00 -0500
+Subject: [PATCH] upgraded: stop feeding the watchdog at the reboot
+
+During a sysupgrade, upgraded (PID 1) feeds the watchdog from its loop
+for as long as the stage 2 script runs, and that script also does the
+final "reboot -f". So when the reboot stalled in the kernel (a driver's
+shutdown hook, say), upgraded went on feeding the watchdog and the board
+hung until someone power-cycled it; a C-360 sat like that for 3 hours.
+A plain reboot does not have this: procd stops feeding at halt.
+
+On SIGHUP, upgraded now stops feeding the watchdog and leaves it armed,
+so a reboot that stalls is reset within the watchdog's timeout. The
+sender is in openwrt.git: with openwrt/openwrt#26393, stage 2 sends
+SIGHUP to PID 1 before every reboot; until then nothing sends it. procd
+ignores SIGHUP, so the signal is harmless if it ever reaches procd.
+
+Assisted-by: Claude:claude-opus-5-5
+Signed-off-by: Christopher Griffin <christophergriffin05@gmail.com>
+---
+ upgraded/upgraded.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/upgraded/upgraded.c b/upgraded/upgraded.c
+index db98701..899c03b 100644
+--- a/upgraded/upgraded.c
++++ b/upgraded/upgraded.c
+@@ -17,6 +17,7 @@
+ #include <sys/reboot.h>
+ 
+ #include <fcntl.h>
++#include <signal.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -34,6 +35,16 @@
+ static struct uloop_process upgrade_proc;
+ unsigned int debug = 2;
+ 
++static void upgraded_rebooting(struct uloop_signal *s)
++{
++	watchdog_set_stopped(true);
++}
++
++static struct uloop_signal reboot_signal = {
++	.cb = upgraded_rebooting,
++	.signo = SIGHUP,
++};
++
+ static void upgrade_proc_cb(struct uloop_process *proc, int ret)
+ {
+ 	if (ret)
+@@ -96,6 +107,7 @@ int main(int argc, char **argv)
+ 
+ 	uloop_init();
+ 	watchdog_init(0);
++	uloop_signal_add(&reboot_signal);
+ 	sysupgrade(argv[1], argv[2]);
+ 
+ 	reboot(RB_AUTOBOOT);
+-- 
+2.54.0 (Apple Git-157)
+
